@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="HeatShield AI: Two-station hyperlocal heat monitoring, risk classification, and AI forecasting dashboard for Nepalgunj, Nepal." />
+  <title>HEATSHIELD AI — Two-Station Heat Monitoring Dashboard</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icons/heatshield-logo.svg" />
+
+  <!-- Typography: Inter + JetBrains Mono + Noto Sans Devanagari (for Nepali) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Leaflet CSS -->
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""
+  />
+
+  <!-- Dashboard Styles -->
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Mobile Sidebar Overlay -->
+    <div id="sidebarOverlay" class="sidebar-overlay" aria-hidden="true"></div>
+
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="sidebar" aria-label="Primary Navigation">
+      <div class="sidebar-brand">
+        <img src="assets/icons/heatshield-logo.svg" alt="HeatShield AI Logo" class="brand-logo" />
+        <div class="brand-text">
+          <span class="brand-title" data-i18n="brand_title">HEATSHIELD AI</span>
+          <span class="brand-subtitle" data-i18n="brand_subtitle">Nepalgunj Heat Monitoring</span>
+        </div>
+        <button id="sidebarCloseBtn" class="sidebar-close-btn" type="button" data-i18n-aria-label="close_menu" aria-label="Close navigation menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-group-label" data-i18n="nav_group_monitoring">Monitoring</div>
+
+        <button class="nav-item active" type="button" data-section="overview" aria-current="page">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+          </svg>
+          <span data-i18n="nav_overview">Overview</span>
+        </button>
+
+        <button class="nav-item" type="button" data-section="live">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M22 12h-4l-3 9L9 3l-3 9H2"></path>
+          </svg>
+          <span data-i18n="nav_live">Live Monitoring</span>
+          <span id="sidebarLiveDot" class="nav-dot dot-offline" aria-hidden="true"></span>
+        </button>
+
+        <button class="nav-item" type="button" data-section="forecast">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 2v4"></path>
+            <path d="m16.2 7.8 2.9-2.9"></path>
+            <path d="M18 12h4"></path>
+            <path d="m16.2 16.2 2.9 2.9"></path>
+            <path d="M12 18v4"></path>
+            <path d="m4.9 19.1 2.9-2.9"></path>
+            <path d="M2 12h4"></path>
+            <path d="m4.9 4.9 2.9 2.9"></path>
+            <circle cx="12" cy="12" r="4"></circle>
+          </svg>
+          <span data-i18n="nav_forecast">Heat Forecast</span>
+        </button>
+
+        <div class="nav-group-label" data-i18n="nav_group_insights">Insights</div>
+
+        <button class="nav-item" type="button" data-section="analytics">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 3v18h18"></path>
+            <path d="m19 9-5 5-4-4-3 3"></path>
+          </svg>
+          <span data-i18n="nav_analytics">Historical Data</span>
+        </button>
+
+        <button class="nav-item" type="button" data-section="map">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path>
+            <circle cx="12" cy="10" r="3"></circle>
+          </svg>
+          <span data-i18n="nav_map">Station Map</span>
+        </button>
+
+        <div class="nav-group-label" data-i18n="nav_group_system">System</div>
+
+        <button class="nav-item" type="button" data-section="about">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M12 16v-4"></path>
+            <path d="M12 8h.01"></path>
+          </svg>
+          <span data-i18n="nav_about">About HeatShield AI</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-station-card">
+          <div class="sidebar-station-header">
+            <span class="sidebar-station-label" data-i18n="sidebar_stations_label">Monitoring Stations</span>
+          </div>
+          <div class="sidebar-station-list">
+            <div class="sidebar-station-row">
+              <span class="sidebar-station-code">
+                <i class="dot-hs01" aria-hidden="true"></i>
+                HS-01
+              </span>
+              <span id="sidebarStatusHs01" class="mini-status status-offline">OFFLINE</span>
+            </div>
+            <div class="sidebar-station-row">
+              <span class="sidebar-station-code">
+                <i class="dot-hs02" aria-hidden="true"></i>
+                HS-02
+              </span>
+              <span id="sidebarStatusHs02" class="mini-status status-offline">OFFLINE</span>
+            </div>
+          </div>
+          <div class="sidebar-station-loc" data-i18n="location_nepalgunj">Nepalgunj, Nepal</div>
+          <div class="sidebar-station-meta" data-i18n="sidebar_poll_meta">Poll: 5s &middot; Timeout: 30s</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main-wrapper">
+      <!-- Top Header Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="menuToggleBtn" class="menu-toggle-btn" type="button" aria-expanded="false" aria-controls="sidebar" data-i18n-aria-label="open_menu" aria-label="Open navigation menu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+          <div class="topbar-title-group">
+            <div class="topbar-title-row">
+              <h1 class="topbar-title" data-i18n="brand_title">HEATSHIELD AI</h1>
+              <span class="topbar-loc-chip">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path>
+                  <circle cx="12" cy="10" r="3"></circle>
+                </svg>
+                <span data-i18n="location_nepalgunj">Nepalgunj, Nepal</span>
+              </span>
+            </div>
+            <p class="topbar-subtitle">
+              <span data-i18n="dashboard">Dashboard</span>
+              <span class="subtitle-sep" aria-hidden="true">&middot;</span>
+              <span id="headerLiveClock" class="mono">--</span>
+            </p>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <!-- Language Switcher -->
+          <div class="lang-switch">
+            <label for="languageSelect" class="sr-only" data-i18n="language_label">Language</label>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="2" y1="12" x2="22" y2="12"></line>
+              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+            </svg>
+            <select id="languageSelect" class="lang-select" data-i18n-aria-label="language_label" aria-label="Language">
+              <option value="en">English</option>
+              <option value="ne">नेपाली</option>
+            </select>
+          </div>
+
+          <span id="dataModeBadge" class="badge badge-simulated">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M10 2v7.31"></path>
+              <path d="M14 9.3V1.99"></path>
+              <path d="M8.5 2h7"></path>
+              <path d="M14 9.3a6.5 6.5 0 1 1-4 0"></path>
+            </svg>
+            <span id="dataModeText">Simulated Data</span>
+          </span>
+
+          <div id="topbarStatusPill" class="status-pill status-offline" role="status" aria-live="polite">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="topbarStatusText">0/2 Stations Online</span>
+          </div>
+
+          <div class="topbar-updated">
+            <span class="topbar-updated-label" data-i18n="last_updated">Last Updated</span>
+            <span id="topbarLastUpdated" class="topbar-updated-value mono">Waiting...</span>
+          </div>
+
+          <button class="btn btn-secondary btn-compact" type="button" data-refresh-all data-i18n-aria-label="refresh" aria-label="Refresh">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
+              <polyline points="21 3 21 9 15 9"></polyline>
+            </svg>
+            <span data-i18n="refresh">Refresh</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Global Alerts & Demo Controls -->
+      <div class="alerts-container">
+        <!-- Offline Notification -->
+        <div id="offlineBanner" class="alert-banner alert-offline hidden" role="alert" aria-live="assertive">
+          <div class="alert-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="2" y1="2" x2="22" y2="22"></line>
+              <path d="M8.5 16.5a5 5 0 0 1 7 0"></path>
+              <path d="M2 8.82a15 15 0 0 1 4.17-2.65"></path>
+              <path d="M10.66 5c4.01-.36 8.14.9 11.34 3.76"></path>
+              <line x1="12" y1="20" x2="12.01" y2="20"></line>
+            </svg>
+          </div>
+          <div class="alert-body">
+            <strong data-i18n="offline_banner_title">Station Offline — Connection Lost</strong>
+            <span id="offlineBannerMsg">Waiting for station telemetry...</span>
+          </div>
+          <button id="retryConnectionBtn" class="btn btn-light-outline" type="button" data-i18n="retry_now">Retry Now</button>
+        </div>
+
+        <!-- Backend / API Error Notice (Only shown when USE_MOCK_DATA = false) -->
+        <div id="apiErrorBanner" class="alert-banner alert-warning hidden" role="alert">
+          <div class="alert-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path>
+              <line x1="12" y1="9" x2="12" y2="13"></line>
+              <line x1="12" y1="17" x2="12.01" y2="17"></line>
+            </svg>
+          </div>
+          <div class="alert-body">
+            <strong data-i18n="api_error_title">Backend Connection Issue</strong>
+            <span id="apiErrorMsg">Unable to reach FastAPI backend.</span>
+          </div>
+        </div>
+
+        <!-- Simulated Data Demo Controls Bar -->
+        <div id="simControlsBar" class="sim-controls-bar hidden" aria-label="Simulated Data Demo Controls">
+          <div class="sim-controls-label">
+            <span class="sim-pill" data-i18n="demo_mode">DEMO MODE</span>
+            <span data-i18n="demo_desc">Preview the four heat-risk levels, out-of-range warning, or per-station offline alerts:</span>
+          </div>
+          <div class="sim-controls-actions">
+            <button class="sim-btn active" type="button" data-sim-mode="auto" data-i18n="demo_auto">Auto Cycle</button>
+            <button class="sim-btn" type="button" data-sim-mode="normal" data-i18n="risk_normal">Normal</button>
+            <button class="sim-btn" type="button" data-sim-mode="caution" data-i18n="risk_caution">Caution</button>
+            <button class="sim-btn" type="button" data-sim-mode="extreme-caution" data-i18n="risk_extreme_caution">Extreme Caution</button>
+            <button class="sim-btn" type="button" data-sim-mode="danger" data-i18n="risk_danger">Danger</button>
+            <button class="sim-btn sim-btn-oor" type="button" data-sim-mode="out-of-range" data-i18n="demo_out_of_range">52°C+ Warning</button>
+            <button class="sim-btn sim-btn-offline" type="button" id="simToggleOfflineHs01" data-i18n="demo_hs01_offline">HS-01 Offline</button>
+            <button class="sim-btn sim-btn-offline" type="button" id="simToggleOfflineHs02" data-i18n="demo_hs02_offline">HS-02 Offline</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Scrollable Content -->
+      <main class="content">
+        <!-- Global Two-Station Filter Bar -->
+        <div class="station-toolbar" role="region" aria-label="Station Filter">
+          <div class="station-toolbar-label">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="2"></circle>
+              <path d="M16.24 7.76a6 6 0 0 1 0 8.49"></path>
+              <path d="M7.76 16.24a6 6 0 0 1 0-8.49"></path>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+              <path d="M4.93 19.07a10 10 0 0 1 0-14.14"></path>
+            </svg>
+            <span data-i18n="station_selector_label">Station View</span>
+          </div>
+
+          <div class="station-segmented" role="group" data-i18n-aria-label="station_selector_label" aria-label="Station View">
+            <button type="button" class="seg-btn active" data-station-select-btn="all" aria-pressed="true" data-i18n="all_stations">All Stations</button>
+            <button type="button" class="seg-btn" data-station-select-btn="HS-01" aria-pressed="false">
+              <i class="dot-hs01" aria-hidden="true"></i>
+              HS-01
+            </button>
+            <button type="button" class="seg-btn" data-station-select-btn="HS-02" aria-pressed="false">
+              <i class="dot-hs02" aria-hidden="true"></i>
+              HS-02
+            </button>
+          </div>
+
+          <div class="sim-loc-badge">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="8" x2="12" y2="12"></line>
+              <line x1="12" y1="16" x2="12.01" y2="16"></line>
+            </svg>
+            <span data-i18n="simulated_location">Simulated Location</span>
+          </div>
+        </div>
+
+        <!-- ================= SECTION 1: OVERVIEW ================= -->
+        <section id="section-overview" class="dashboard-section active" aria-labelledby="overviewHeading">
+          <div class="section-header">
+            <div>
+              <h2 id="overviewHeading" class="section-title" data-i18n="overview_heading">Overview</h2>
+              <p class="section-desc" data-i18n="overview_desc">Real-time hyperlocal conditions for HS-01 and HS-02 in Nepalgunj, Nepal.</p>
+            </div>
+          </div>
+
+          <!-- Current Heat Alert Notification Banner -->
+          <div id="heatAlertBanner" class="heat-alert-banner risk-bg-unavailable" role="status" aria-live="polite">
+            <div class="heat-alert-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <path d="M12 16v-4"></path>
+                <path d="M12 8h.01"></path>
+              </svg>
+            </div>
+            <div class="heat-alert-content">
+              <div class="heat-alert-title-row">
+                <span class="heat-alert-label" data-i18n="current_heat_alert">Current Heat Alert</span>
+                <span id="heatAlertRiskName" class="heat-alert-badge">Loading...</span>
+              </div>
+              <p id="heatAlertMessage" class="heat-alert-message">Waiting for latest sensor reading...</p>
+            </div>
+            <div class="heat-alert-meta">
+              <span id="heatAlertStation">HS-01</span>
+              <span id="heatAlertTimestamp" class="mono">--</span>
+            </div>
+          </div>
+
+          <!-- Two Distinct Station Summary Cards -->
+          <div id="stationCardsGrid" class="station-cards-grid" aria-live="polite">
+            <!-- Populated dynamically by app.js for HS-01 and HS-02 -->
+          </div>
+
+          <!-- Station Comparison Charts (Temperature, Humidity, Heat Index) -->
+          <div class="subsection-header">
+            <div>
+              <h3 class="subsection-title" data-i18n="comparison_heading">HS-01 vs HS-02 Comparison</h3>
+              <p class="subsection-desc" data-i18n="comparison_desc">Side-by-side trend comparison of temperature, humidity, and heat index.</p>
+            </div>
+          </div>
+
+          <div class="grid-2col">
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title" data-i18n="chart_temp_title">Temperature Comparison</h3>
+                  <p class="card-subtitle" data-i18n="chart_temp_subtitle">Recent ambient temperature (&deg;C)</p>
+                </div>
+                <span class="chip chip-blue">&deg;C</span>
+              </div>
+              <div class="chart-container">
+                <canvas id="overviewTempChart" aria-label="Temperature comparison line chart"></canvas>
+                <div id="overviewTempEmpty" class="chart-state hidden">No data available yet.</div>
+              </div>
+            </article>
+
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title" data-i18n="chart_hum_title">Humidity Comparison</h3>
+                  <p class="card-subtitle" data-i18n="chart_hum_subtitle">Relative humidity (%)</p>
+                </div>
+                <span class="chip chip-teal">%</span>
+              </div>
+              <div class="chart-container">
+                <canvas id="overviewHumidityChart" aria-label="Humidity comparison line chart"></canvas>
+                <div id="overviewHumidityEmpty" class="chart-state hidden">No data available yet.</div>
+              </div>
+            </article>
+          </div>
+
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title" data-i18n="chart_hi_title">Heat Index Comparison</h3>
+                <p class="card-subtitle" data-i18n="chart_hi_subtitle">Feels-like apparent temperature (&deg;C)</p>
+              </div>
+              <div class="legend-inline">
+                <span class="leg-item"><i class="dot-normal"></i><span data-i18n="risk_normal">Normal</span></span>
+                <span class="leg-item"><i class="dot-caution"></i><span data-i18n="risk_caution">Caution</span></span>
+                <span class="leg-item"><i class="dot-extreme-caution"></i><span data-i18n="risk_extreme_caution">Extreme Caution</span></span>
+                <span class="leg-item"><i class="dot-danger"></i><span data-i18n="risk_danger">Danger</span></span>
+              </div>
+            </div>
+            <div class="chart-container">
+              <canvas id="overviewHeatIndexChart" aria-label="Heat index comparison line chart"></canvas>
+              <div id="overviewHeatIndexEmpty" class="chart-state hidden">No data available yet.</div>
+            </div>
+          </article>
+
+          <!-- Forecast Snapshot & Station Connectivity Row -->
+          <div class="grid-forecast-status">
+            <article class="card card-navy forecast-snapshot-card">
+              <div class="card-header">
+                <div>
+                  <span class="eyebrow-cyan" data-i18n="overview_forecast_eyebrow">ML Prediction Snapshot</span>
+                  <h3 class="card-title text-white" data-i18n="overview_forecast_title">3-Hour Heat Forecast</h3>
+                </div>
+                <button class="btn btn-cyan-outline" type="button" data-nav-jump="forecast" data-i18n="open_forecast">Open Forecast</button>
+              </div>
+
+              <div id="ovForecastGrid" class="forecast-mini-list">
+                <!-- Populated dynamically by app.js -->
+              </div>
+
+              <p class="forecast-disclaimer" data-i18n="forecast_disclaimer_short">
+                Forecast values are machine-learning estimates (+3 hours) based on current patterns and should be used as early-warning guidance.
+              </p>
+            </article>
+
+            <article class="card station-health-card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title" data-i18n="station_health_title">Station Connectivity</h3>
+                  <p class="card-subtitle" data-i18n="station_health_subtitle">Independent 30-second offline detection per station</p>
+                </div>
+              </div>
+              <div id="ovHealthList" class="health-list">
+                <!-- Populated dynamically by app.js -->
+              </div>
+              <div class="health-endpoint-row">
+                <span data-i18n="endpoint_label">Endpoint</span>:
+                <code class="inline-code">GET /api/readings/latest</code>
+              </div>
+            </article>
+          </div>
+
+          <!-- Simple Heat-Safety Guide (Exact 4 Categories Only) -->
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title" data-i18n="safety_guide_heading">Simple Heat-Safety Guide</h3>
+                <p class="card-subtitle" data-i18n="safety_guide_desc">Easy-to-understand guidance for the four supported heat-risk categories.</p>
+              </div>
+            </div>
+            <div id="safetyGuideGrid" class="safety-guide-grid">
+              <!-- Populated dynamically by app.js -->
+            </div>
+          </article>
+        </section>
+
+        <!-- ================= SECTION 2: LIVE MONITORING ================= -->
+        <section id="section-live" class="dashboard-section" aria-labelledby="liveHeading">
+          <div class="section-header">
+            <div>
+              <h2 id="liveHeading" class="section-title" data-i18n="live_heading">Live Monitoring</h2>
+              <p class="section-desc" data-i18n="live_desc">Auto-polling telemetry every 5 seconds via GET /api/readings/latest.</p>
+            </div>
+            <div class="section-actions">
+              <div class="poll-countdown-pill">
+                <span class="pulse-ring" aria-hidden="true"></span>
+                <span data-i18n="next_fetch_in">Next update in</span>
+                <strong id="pollCountdown" class="mono">5s</strong>
+              </div>
+              <button class="btn btn-primary" type="button" id="manualLiveFetchBtn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
+                  <polyline points="21 3 21 9 15 9"></polyline>
+                </svg>
+                <span data-i18n="fetch_latest_now">Fetch Latest Now</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Required Live Sensor Fields Grid -->
+          <div class="live-fields-grid">
+            <div class="live-field-card">
+              <span class="live-field-label" data-i18n="label_station_id">Station ID</span>
+              <span id="liveStationId" class="live-field-value mono">--</span>
+              <span class="live-field-meta">station_id</span>
+            </div>
+            <div class="live-field-card">
+              <span class="live-field-label" data-i18n="temperature">Temperature</span>
+              <span class="live-field-value"><span id="liveTemp">--</span> <small>&deg;C</small></span>
+              <span class="live-field-meta">temperature_c</span>
+            </div>
+            <div class="live-field-card">
+              <span class="live-field-label" data-i18n="humidity">Humidity</span>
+              <span class="live-field-value"><span id="liveHumidity">--</span> <small>%</small></span>
+              <span class="live-field-meta">humidity_pct</span>
+            </div>
+            <div class="live-field-card">
+              <span class="live-field-label" data-i18n="heat_index">Heat Index</span>
+              <span class="live-field-value"><span id="liveHeatIndex">--</span> <small>&deg;C</small></span>
+              <span class="live-field-meta">heat_index_c</span>
+            </div>
+            <div id="liveRiskCard" class="live-field-card risk-bg-unavailable">
+              <span class="live-field-label" data-i18n="risk_level">Risk Level</span>
+              <span id="liveRisk" class="live-field-value live-risk-text">Loading</span>
+              <span class="live-field-meta">risk</span>
+            </div>
+            <div class="live-field-card">
+              <span class="live-field-label" data-i18n="predicted_hi_full">Predicted Heat Index (+3h)</span>
+              <span class="live-field-value"><span id="livePredictedHi">--</span> <small>&deg;C</small></span>
+              <span class="live-field-meta">predicted_heat_index_c</span>
+            </div>
+            <div class="live-field-card live-field-wide">
+              <span class="live-field-label" data-i18n="label_last_updated_time">Last Updated Time</span>
+              <span id="liveTimestamp" class="live-field-value mono live-ts-text">Waiting...</span>
+              <span class="live-field-meta">timestamp &middot; <span data-i18n="label_connection_status">Status</span>: <strong id="liveConnectionStatus">--</strong></span>
+            </div>
+          </div>
+
+          <div class="grid-2col">
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title" data-i18n="live_log_title">Recent Live Readings Log</h3>
+                  <p class="card-subtitle" data-i18n="live_log_subtitle">Incoming packets received during this session</p>
+                </div>
+                <span id="livePacketCount" class="chip chip-cyan">0 readings</span>
+              </div>
+              <div class="table-wrapper">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th data-i18n="col_time">Time</th>
+                      <th data-i18n="col_station">Station</th>
+                      <th data-i18n="col_temp">Temp (&deg;C)</th>
+                      <th data-i18n="col_hum">Humidity (%)</th>
+                      <th data-i18n="col_hi">Heat Index (&deg;C)</th>
+                      <th data-i18n="col_risk">Risk Level</th>
+                      <th data-i18n="col_pred">+3h Pred. (&deg;C)</th>
+                    </tr>
+                  </thead>
+                  <tbody id="liveLogTableBody">
+                    <tr>
+                      <td colspan="7" class="table-empty" data-i18n="waiting_packets">Waiting for incoming sensor packets...</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+
+            <article class="card card-navy">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title text-white" data-i18n="live_payload_title">Latest API Payload</h3>
+                  <p class="card-subtitle text-slate"><span data-i18n="live_payload_subtitle">Raw JSON payload preserved directly</span> (<span id="payloadSourceLabel">Simulated Data</span>)</p>
+                </div>
+                <span class="chip chip-dark">JSON</span>
+              </div>
+              <pre id="liveJsonPreview" class="code-block">{ "status": "Waiting..." }</pre>
+              <div class="payload-note" data-i18n="live_payload_note">
+                HeatShield AI displays backend-provided sensor fields without altering real readings.
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- ================= SECTION 3: HEAT FORECAST ================= -->
+        <section id="section-forecast" class="dashboard-section" aria-labelledby="forecastHeading">
+          <div class="section-header">
+            <div>
+              <h2 id="forecastHeading" class="section-title" data-i18n="forecast_heading">Heat Forecast (3 Hours Ahead)</h2>
+              <p class="section-desc" data-i18n="forecast_desc">Machine-learning estimate derived from predicted_heat_index_c.</p>
+            </div>
+            <div class="section-actions">
+              <span id="fcStationBadge" class="chip chip-blue">--</span>
+              <span class="badge badge-ml">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 2a4 4 0 0 0-4 4v2H6a2 2 0 0 0-2 2v8a4 4 0 0 0 4 4h8a4 4 0 0 0 4-4v-8a2 2 0 0 0-2-2h-2V6a4 4 0 0 0-4-4Z"></path>
+                  <circle cx="9" cy="14" r="1"></circle>
+                  <circle cx="15" cy="14" r="1"></circle>
+                </svg>
+                <span data-i18n="ml_estimate_badge">ML Estimate Only</span>
+              </span>
+            </div>
+          </div>
+
+          <div class="forecast-kpi-grid">
+            <article class="card forecast-stat-card">
+              <span class="forecast-stat-label" data-i18n="current_heat_index">Current Heat Index</span>
+              <div class="forecast-stat-value"><span id="fcCurrentHi">--</span> <small>&deg;C</small></div>
+              <div class="forecast-stat-sub">
+                <span data-i18n="risk_level">Risk Level</span>:
+                <span id="fcCurrentRiskBadge" class="risk-badge risk-bg-unavailable">Pending</span>
+              </div>
+            </article>
+
+            <article class="card forecast-stat-card card-navy">
+              <span class="forecast-stat-label text-cyan" data-i18n="predicted_heat_index_3h">Predicted Heat Index (+3h)</span>
+              <div class="forecast-stat-value text-white"><span id="fcPredictedHi">--</span> <small>&deg;C</small></div>
+              <div class="forecast-stat-sub text-slate">
+                <span data-i18n="forecast_target_time">Target Time</span>:
+                <strong id="fcTargetTime" class="mono text-white">--</strong>
+              </div>
+            </article>
+
+            <article id="fcPredictedRiskCard" class="card forecast-stat-card risk-bg-unavailable">
+              <span class="forecast-stat-label" data-i18n="predicted_risk">Predicted Risk</span>
+              <div id="fcPredictedRiskName" class="forecast-stat-value forecast-risk-name">Pending</div>
+              <div id="fcPredictedRiskRange" class="forecast-stat-sub">--</div>
+            </article>
+
+            <article class="card forecast-stat-card">
+              <span class="forecast-stat-label" data-i18n="expected_change">Expected Change</span>
+              <div class="forecast-stat-value"><span id="fcDeltaValue">--</span> <small>&deg;C</small></div>
+              <div id="fcDeltaLabel" class="forecast-stat-sub">--</div>
+            </article>
+          </div>
+
+          <div class="grid-2col">
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title" data-i18n="forecast_chart_title">Current vs. 3-Hour Forecast</h3>
+                  <p class="card-subtitle" data-i18n="forecast_chart_subtitle">Direct comparison of current and predicted heat index (&deg;C)</p>
+                </div>
+                <span class="chip chip-cyan">Now &rarr; +3h</span>
+              </div>
+              <div class="chart-container">
+                <canvas id="forecastCompareChart" aria-label="Current versus 3-hour predicted heat index chart"></canvas>
+                <div id="forecastCompareEmpty" class="chart-state hidden">Forecast prediction is not yet available.</div>
+              </div>
+            </article>
+
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title" data-i18n="advisory_title">Forecast Advisory</h3>
+                  <p class="card-subtitle" data-i18n="advisory_subtitle">Practical guidance for the predicted heat level</p>
+                </div>
+              </div>
+
+              <div class="advisory-box">
+                <div class="advisory-title" id="fcAdvisoryTitle">Forecast Pending</div>
+                <p id="fcAdvisoryText" class="advisory-text">Prediction guidance will appear once a reading containing predicted_heat_index_c arrives.</p>
+                <ul id="fcAdvisoryList" class="advisory-list"></ul>
+              </div>
+
+              <div class="ml-notice-box">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <line x1="12" y1="16" x2="12" y2="12"></line>
+                  <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                </svg>
+                <p>
+                  <strong data-i18n="ml_disclaimer_title">Machine-Learning Estimate Disclaimer</strong>:
+                  <span data-i18n="ml_disclaimer_text">This forecast represents a 3-hour ahead estimate (predicted_heat_index_c). Actual local conditions can vary with wind, cloud cover, and sudden weather shifts.</span>
+                </p>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- ================= SECTION 4: HISTORICAL ANALYTICS ================= -->
+        <section id="section-analytics" class="dashboard-section" aria-labelledby="analyticsHeading">
+          <div class="section-header">
+            <div>
+              <h2 id="analyticsHeading" class="section-title" data-i18n="analytics_heading">Historical Data</h2>
+              <p class="section-desc" data-i18n="analytics_desc">Recorded sensor history from GET /api/readings?limit=50.</p>
+            </div>
+            <div class="section-actions">
+              <button class="btn btn-primary" type="button" id="reloadHistoryBtn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
+                  <polyline points="21 3 21 9 15 9"></polyline>
+                </svg>
+                <span data-i18n="reload_history">Reload History (50)</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="stats-strip">
+            <div class="stat-mini">
+              <span class="stat-mini-label" data-i18n="stat_records">Records Loaded</span>
+              <span id="histCount" class="stat-mini-value mono">--</span>
+            </div>
+            <div class="stat-mini">
+              <span class="stat-mini-label" data-i18n="stat_avg_temp">Avg Temperature</span>
+              <span id="histAvgTemp" class="stat-mini-value mono">--</span>
+            </div>
+            <div class="stat-mini">
+              <span class="stat-mini-label" data-i18n="stat_peak_temp">Peak Temperature</span>
+              <span id="histMaxTemp" class="stat-mini-value mono">--</span>
+            </div>
+            <div class="stat-mini">
+              <span class="stat-mini-label" data-i18n="stat_avg_hum">Avg Humidity</span>
+              <span id="histAvgHumidity" class="stat-mini-value mono">--</span>
+            </div>
+            <div class="stat-mini">
+              <span class="stat-mini-label" data-i18n="stat_peak_hi">Peak Heat Index</span>
+              <span id="histMaxHi" class="stat-mini-value mono">--</span>
+            </div>
+          </div>
+
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title" data-i18n="hist_hi_title">Heat Index Over Time (&deg;C)</h3>
+                <p class="card-subtitle" data-i18n="hist_hi_subtitle">Colors match the four supported heat-risk categories</p>
+              </div>
+              <div class="legend-inline">
+                <span class="leg-item"><i class="dot-normal"></i><span data-i18n="risk_normal">Normal</span></span>
+                <span class="leg-item"><i class="dot-caution"></i><span data-i18n="risk_caution">Caution</span></span>
+                <span class="leg-item"><i class="dot-extreme-caution"></i><span data-i18n="risk_extreme_caution">Extreme Caution</span></span>
+                <span class="leg-item"><i class="dot-danger"></i><span data-i18n="risk_danger">Danger</span></span>
+                <span class="leg-item"><i class="dot-out-of-range"></i><span data-i18n="map_oor_legend">52&deg;C+ Warning</span></span>
+              </div>
+            </div>
+            <div class="chart-container chart-tall">
+              <canvas id="histHeatIndexChart" aria-label="Historical heat index chart"></canvas>
+              <div id="histHeatIndexState" class="chart-state hidden">Loading historical readings...</div>
+            </div>
+          </article>
+
+          <div class="grid-2col">
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title" data-i18n="hist_temp_title">Temperature Over Time (&deg;C)</h3>
+                  <p class="card-subtitle" data-i18n="hist_temp_subtitle">Historical ambient temperature trend</p>
+                </div>
+                <span class="chip chip-blue">Limit 50</span>
+              </div>
+              <div class="chart-container">
+                <canvas id="histTempChart" aria-label="Historical temperature chart"></canvas>
+                <div id="histTempState" class="chart-state hidden">Loading historical readings...</div>
+              </div>
+            </article>
+
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title" data-i18n="hist_hum_title">Humidity Over Time (%)</h3>
+                  <p class="card-subtitle" data-i18n="hist_hum_subtitle">Historical relative humidity trend</p>
+                </div>
+                <span class="chip chip-teal">Limit 50</span>
+              </div>
+              <div class="chart-container">
+                <canvas id="histHumidityChart" aria-label="Historical humidity chart"></canvas>
+                <div id="histHumidityState" class="chart-state hidden">Loading historical readings...</div>
+              </div>
+            </article>
+          </div>
+
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title" data-i18n="hist_table_title">Historical Readings Table</h3>
+                <p class="card-subtitle" data-i18n="hist_table_subtitle">Most recent readings ordered newest first</p>
+              </div>
+            </div>
+            <div class="table-wrapper table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th data-i18n="col_timestamp">Timestamp</th>
+                    <th data-i18n="col_station">Station</th>
+                    <th data-i18n="col_temp">Temp (&deg;C)</th>
+                    <th data-i18n="col_hum">Humidity (%)</th>
+                    <th data-i18n="col_hi">Heat Index (&deg;C)</th>
+                    <th data-i18n="col_risk">Risk Level</th>
+                    <th data-i18n="col_pred">+3h Pred. (&deg;C)</th>
+                  </tr>
+                </thead>
+                <tbody id="historyTableBody">
+                  <tr>
+                    <td colspan="7" class="table-empty" data-i18n="hist_loading">Loading historical readings...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <!-- ================= SECTION 5: STATION MAP ================= -->
+        <section id="section-map" class="dashboard-section" aria-labelledby="mapHeading">
+          <div class="section-header">
+            <div>
+              <h2 id="mapHeading" class="section-title" data-i18n="map_heading">Station Map</h2>
+              <p class="section-desc" data-i18n="map_desc">Interactive Leaflet.js &amp; OpenStreetMap view of Nepalgunj monitoring stations.</p>
+            </div>
+            <button class="btn btn-secondary" type="button" id="centerMapBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="3"></circle>
+                <path d="M12 2v3"></path>
+                <path d="M12 19v3"></path>
+                <path d="M2 12h3"></path>
+                <path d="M19 12h3"></path>
+              </svg>
+              <span data-i18n="fit_both_stations">Show Both Stations</span>
+            </button>
+          </div>
+
+          <div class="sim-loc-banner" role="note">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="8" x2="12" y2="12"></line>
+              <line x1="12" y1="16" x2="12.01" y2="16"></line>
+            </svg>
+            <span data-i18n="simulated_location_notice">Station locations are simulated placeholder coordinates around Nepalgunj until actual installation coordinates are provided.</span>
+          </div>
+
+          <div class="map-layout">
+            <article class="card map-card">
+              <div id="stationMap" class="station-map" aria-label="Interactive Nepalgunj station map"></div>
+              <div id="mapTileNotice" class="map-tile-notice hidden" data-i18n="map_tile_notice">
+                OpenStreetMap tiles could not load (check internet connection). Station markers, coordinates, and popups remain active.
+              </div>
+              <div class="map-legend">
+                <span class="leg-title" data-i18n="map_legend_title">Marker Colors</span>
+                <span class="leg-item"><i class="dot-normal"></i><span data-i18n="risk_normal">Normal</span> (&lt;27&deg;C)</span>
+                <span class="leg-item"><i class="dot-caution"></i><span data-i18n="risk_caution">Caution</span> (27–31.9&deg;C)</span>
+                <span class="leg-item"><i class="dot-extreme-caution"></i><span data-i18n="risk_extreme_caution">Extreme Caution</span> (32–38.9&deg;C)</span>
+                <span class="leg-item"><i class="dot-danger"></i><span data-i18n="risk_danger">Danger</span> (39–51.9&deg;C)</span>
+                <span class="leg-item"><i class="dot-out-of-range"></i><span data-i18n="map_oor_legend">52&deg;C+ Warning</span></span>
+                <span class="leg-item"><i class="dot-offline-legend"></i><span data-i18n="map_offline_legend">Offline</span></span>
+              </div>
+            </article>
+
+            <aside class="station-directory">
+              <article class="card">
+                <div class="card-header">
+                  <div>
+                    <h3 class="card-title" data-i18n="map_directory_title">Monitoring Stations</h3>
+                    <p class="card-subtitle" data-i18n="map_directory_subtitle">Click a station to focus the map</p>
+                  </div>
+                  <span id="mapStationCount" class="chip chip-blue">0/2 Online</span>
+                </div>
+                <div id="stationDirectoryList" class="station-list">
+                  <!-- Populated dynamically by map.js -->
+                </div>
+              </article>
+
+              <article class="card card-soft">
+                <h4 class="mini-heading" data-i18n="map_coords_note_title">About Station Coordinates</h4>
+                <p class="mini-text" data-i18n="map_coords_note_body">
+                  Marker positions currently use simulated placeholder coordinates around Nepalgunj. To update actual installation locations later, edit STATIONS_CONFIG in dashboard/js/api.js.
+                </p>
+              </article>
+            </aside>
+          </div>
+        </section>
+
+        <!-- ================= SECTION 6: ABOUT HEATSHIELD AI ================= -->
+        <section id="section-about" class="dashboard-section" aria-labelledby="aboutHeading">
+          <div class="section-header">
+            <div>
+              <h2 id="aboutHeading" class="section-title" data-i18n="about_heading">About HeatShield AI</h2>
+              <p class="section-desc" data-i18n="about_desc">An IoT-Based Hyperlocal Heat Risk Monitoring and Prediction System Using Artificial Intelligence.</p>
+            </div>
+          </div>
+
+          <article class="card about-hero card-navy">
+            <div class="about-hero-content">
+              <img src="assets/icons/heatshield-logo.svg" alt="HeatShield AI" class="about-logo" />
+              <div>
+                <span class="eyebrow-cyan" data-i18n="about_eyebrow">University Research &amp; Capstone Project</span>
+                <h3 class="about-title" data-i18n="about_hero_title">Two-Station Hyperlocal Heat Monitoring for Nepalgunj</h3>
+                <p class="about-lead" data-i18n="about_hero_lead">
+                  HeatShield AI combines IoT microclimate sensing from HS-01 and HS-02, four-tier heat-index risk classification, bilingual English/Nepali accessibility, and machine-learning forecasting to deliver clear heat-safety alerts for Nepalgunj, Nepal.
+                </p>
+              </div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title" data-i18n="arch_title">System Architecture Pipeline</h3>
+                <p class="card-subtitle" data-i18n="arch_subtitle">End-to-end data flow from field stations to the bilingual web dashboard</p>
+              </div>
+            </div>
+            <div class="arch-grid">
+              <div class="arch-step">
+                <span class="arch-num">01</span>
+                <h4 data-i18n="arch_1_title">IoT Sensor Nodes (HS-01 &amp; HS-02)</h4>
+                <p data-i18n="arch_1_desc">Independently measure ambient temperature (&deg;C) and relative humidity (%) at two sites.</p>
+              </div>
+              <div class="arch-step">
+                <span class="arch-num">02</span>
+                <h4 data-i18n="arch_2_title">FastAPI Backend</h4>
+                <p data-i18n="arch_2_desc">Ingests telemetry, stores history, and serves REST endpoints with station_id identification.</p>
+              </div>
+              <div class="arch-step">
+                <span class="arch-num">03</span>
+                <h4 data-i18n="arch_3_title">AI Prediction Engine</h4>
+                <p data-i18n="arch_3_desc">Provides a 3-hour ahead heat index estimate (predicted_heat_index_c) when available.</p>
+              </div>
+              <div class="arch-step">
+                <span class="arch-num">04</span>
+                <h4 data-i18n="arch_4_title">Bilingual Web Dashboard</h4>
+                <p data-i18n="arch_4_desc">Polls every 5s, tracks 30s offline timeouts per station, plots comparisons, and maps both nodes.</p>
+              </div>
+            </div>
+          </article>
+
+          <div class="grid-2col">
+            <!-- Exact Four Risk Thresholds Table -->
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title" data-i18n="thresholds_title">Heat Risk Classification Thresholds</h3>
+                  <p class="card-subtitle" data-i18n="thresholds_subtitle">Exactly four risk categories based on heat_index_c</p>
+                </div>
+              </div>
+              <div class="table-wrapper">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th data-i18n="col_risk">Risk Level</th>
+                      <th data-i18n="col_range">Heat Index Range</th>
+                      <th data-i18n="col_color">Color</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong data-i18n="risk_normal">Normal</strong></td>
+                      <td class="mono" data-i18n="range_normal">Below 27&deg;C</td>
+                      <td><span class="risk-badge risk-bg-normal" data-i18n="color_green">Green</span></td>
+                    </tr>
+                    <tr>
+                      <td><strong data-i18n="risk_caution">Caution</strong></td>
+                      <td class="mono" data-i18n="range_caution">27&deg;C to below 32&deg;C</td>
+                      <td><span class="risk-badge risk-bg-caution" data-i18n="color_yellow">Yellow</span></td>
+                    </tr>
+                    <tr>
+                      <td><strong data-i18n="risk_extreme_caution">Extreme Caution</strong></td>
+                      <td class="mono" data-i18n="range_extreme_caution">32&deg;C to below 39&deg;C</td>
+                      <td><span class="risk-badge risk-bg-extreme-caution" data-i18n="color_orange">Orange</span></td>
+                    </tr>
+                    <tr>
+                      <td><strong data-i18n="risk_danger">Danger</strong></td>
+                      <td class="mono" data-i18n="range_danger">39&deg;C to below 52&deg;C</td>
+                      <td><span class="risk-badge risk-bg-danger" data-i18n="color_red">Red</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="mini-text oor-note-box" data-i18n="oor_table_note">
+                Note: Readings of 52&deg;C or above trigger a separate Data Range Warning (&ldquo;Heat Index Outside Supported Range&rdquo;) and are not assigned a risk category.
+              </p>
+            </article>
+
+            <!-- API & Configuration Reference -->
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title" data-i18n="api_title">Backend API Integration</h3>
+                  <p class="card-subtitle" data-i18n="api_subtitle">Configured in dashboard/js/api.js</p>
+                </div>
+              </div>
+              <div class="api-doc-block">
+                <div class="api-doc-row">
+                  <span class="method-badge">CONFIG</span>
+                  <code id="aboutApiBaseUrl">http://127.0.0.1:8000</code>
+                </div>
+                <div class="api-doc-row">
+                  <span class="method-badge method-get">GET</span>
+                  <code>/api/readings/latest</code>
+                </div>
+                <div class="api-doc-row">
+                  <span class="method-badge method-get">GET</span>
+                  <code>/api/readings?limit=50</code>
+                </div>
+              </div>
+              <p class="mini-text" style="margin-top: 8px;" data-i18n="api_switch_note">
+                To connect to your live FastAPI backend, open dashboard/js/api.js and set:
+              </p>
+              <pre class="code-block code-compact">const USE_MOCK_DATA = false;
+const API_BASE_URL = "http://127.0.0.1:8000";</pre>
+            </article>
+          </div>
+
+          <article class="card">
+            <div class="card-header">
+              <h3 class="card-title" data-i18n="tech_stack_title">Technology Stack</h3>
+            </div>
+            <div class="tech-pills">
+              <span class="tech-pill">HTML5</span>
+              <span class="tech-pill">CSS3 Grid &amp; Flexbox</span>
+              <span class="tech-pill">Vanilla JavaScript (ES6+)</span>
+              <span class="tech-pill">Chart.js</span>
+              <span class="tech-pill">Leaflet.js</span>
+              <span class="tech-pill">OpenStreetMap</span>
+              <span class="tech-pill">Fetch API</span>
+              <span class="tech-pill">English / नेपाली (i18n)</span>
+            </div>
+          </article>
+        </section>
+      </main>
+
+      <!-- Footer -->
+      <footer class="app-footer">
+        <span data-i18n="footer_brand">HEATSHIELD AI — Nepalgunj Two-Station Heat Monitoring System</span>
+        <span id="footerModeText">Mode: Simulated Data</span>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+
+  <!-- Leaflet JS -->
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""
+  ></script>
+
+  <!-- Dashboard Modules -->
+  <script src="js/i18n.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/map.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
