@@ -3,7 +3,7 @@
 #include "DHT.h"
 
 // ---- Change these before uploading (never commit the real password) ----
-const char* STATION_ID    = "HS-03";
+const char* STATION_ID    = "HS-01";
 const char* WIFI_SSID     = "Oneplus";
 const char* WIFI_PASSWORD = "sushil@123";
 const char* SERVER_URL    = "http://10.55.101.240:8000/api/readings";
