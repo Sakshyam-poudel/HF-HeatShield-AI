@@ -9,7 +9,7 @@
    ============================================================================ */
 
 const API_BASE_URL = "http://127.0.0.1:8000";
-const USE_MOCK_DATA = true;
+const USE_MOCK_DATA = false;
 
 const API_ENDPOINTS = {
   latest: "/api/readings/latest",

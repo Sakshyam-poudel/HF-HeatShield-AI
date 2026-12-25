@@ -55,14 +55,20 @@ def heat_index(temp_c, humidity):
 
 
 def risk_level(hi):
-    """Same four levels as Susu's model."""
-    if hi < 26.7:
+    """Five levels, the same ranges the dashboard shows (heat index in Celsius)."""
+    if hi < 27:
         return "Normal"
-    if hi < 32.2:
+    if hi < 32:
         return "Caution"
-    if hi < 39.4:
+    if hi < 39:
         return "Extreme Caution"
-    return "Dangerous"
+    if hi < 52:
+        return "Danger"
+    return "Extreme Danger"
+
+
+# Susu's model has four classes; the dashboard calls the top one "Danger"
+MODEL_RISK_NAMES = {"Dangerous": "Danger"}
 
 
 def forecast(temp_c, humidity):
@@ -76,7 +82,7 @@ def forecast(temp_c, humidity):
         risk = predict_future_risk(temp_c, humidity, hour)
         return {
             "predicted_heat_index_c": predict(temp_c, humidity, hour),
-            "predicted_risk": risk["predicted_risk"],
+            "predicted_risk": MODEL_RISK_NAMES.get(risk["predicted_risk"], risk["predicted_risk"]),
             "dangerous_probability": risk["dangerous_probability"],
         }
     except Exception as error:
